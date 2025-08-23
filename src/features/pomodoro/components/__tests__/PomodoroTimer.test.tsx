@@ -16,7 +16,7 @@ describe('PomodoroTimer', () => {
     currentSession: 'work' as const,
     timeLeft: 1500,
     isRunning: false,
-    settings: { work: 25, break: 5, longBreak: 15 },
+    settings: { work: 25, break: 5 },
     formattedTime: '25:00',
     updateSetting: vi.fn(),
     switchSession: vi.fn(),
@@ -43,7 +43,6 @@ describe('PomodoroTimer', () => {
     
     expect(screen.getByRole('button', { name: '작업' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '휴식' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '긴 휴식' })).toBeInTheDocument()
   })
 
   it('should highlight current session button', () => {

@@ -20,7 +20,6 @@ describe('usePomodoroTimer', () => {
     expect(result.current.settings).toEqual({
       work: 25,
       break: 5,
-      longBreak: 15,
     })
   })
 
@@ -79,12 +78,6 @@ describe('usePomodoroTimer', () => {
     expect(result.current.timeLeft).toBe(5 * 60)
     expect(result.current.isRunning).toBe(false)
 
-    act(() => {
-      result.current.switchSession('longBreak')
-    })
-
-    expect(result.current.currentSession).toBe('longBreak')
-    expect(result.current.timeLeft).toBe(15 * 60)
   })
 
   it('should update settings correctly', () => {
