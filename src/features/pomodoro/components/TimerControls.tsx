@@ -7,19 +7,21 @@ interface TimerControlsProps {
   onReset: () => void
 }
 
+const buttonStyle = "flex items-center justify-center w-16 h-16 text-white rounded-full transition-colors"
+
 const TimerControls = ({ isRunning, onStart, onPause, onReset }: TimerControlsProps) => {
   return (
     <div className="flex justify-center gap-4 mb-8">
       <button
         onClick={isRunning ? onPause : onStart}
-        className="flex items-center justify-center w-16 h-16 bg-blue-500 hover:bg-blue-600 text-white rounded-full transition-colors"
+        className={buttonStyle + " bg-blue-500 hover:bg-blue-600"}
         aria-label={isRunning ? 'pause' : 'play'}
       >
         {isRunning ? <Pause size={24} /> : <Play size={24} />}
       </button>
       <button
         onClick={onReset}
-        className="flex items-center justify-center w-16 h-16 bg-gray-500 hover:bg-gray-600 text-white rounded-full transition-colors"
+        className={buttonStyle + " bg-gray-500 hover:bg-gray-600"}
         aria-label="reset"
       >
         <RotateCcw size={24} />

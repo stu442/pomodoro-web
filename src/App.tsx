@@ -4,7 +4,7 @@ import Background3D from '@/components/Background3D'
 
 function App() {
   return (
-    <div className="relative h-dvh overflow-hidden bg-indigo-800">
+    <div className="relative h-dvh overflow-hidden bg-indigo-200">
       <Background3D />
       <PomodoroTimer />
       <WhiteNoiseGenerator />
