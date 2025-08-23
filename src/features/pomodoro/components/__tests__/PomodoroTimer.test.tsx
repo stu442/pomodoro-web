@@ -141,7 +141,7 @@ describe('PomodoroTimer', () => {
   it('should disable decrement button when at minimum value', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
-      settings: { work: 1, break: 5, longBreak: 15 },
+      settings: { work: 1, break: 5 },
     })
     
     render(<PomodoroTimer />)
@@ -153,7 +153,7 @@ describe('PomodoroTimer', () => {
   it('should disable increment button when at maximum value', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
-      settings: { work: 999, break: 5, longBreak: 15 },
+      settings: { work: 999, break: 5 },
     })
     
     render(<PomodoroTimer />)
