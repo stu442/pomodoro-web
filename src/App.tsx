@@ -1,9 +1,11 @@
 import { PomodoroTimer } from '@/features/pomodoro'
 import { WhiteNoiseGenerator } from '@/features/white-noise'
+import Background3D from '@/components/Background3D'
 
 function App() {
   return (
-    <div className="flex flex-col lg:flex-row items-center justify-center min-h-screen bg-gray-50 p-8 gap-8">
+    <div className="relative h-dvh overflow-hidden bg-indigo-800">
+      <Background3D />
       <PomodoroTimer />
       <WhiteNoiseGenerator />
     </div>
