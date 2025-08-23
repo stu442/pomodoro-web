@@ -9,12 +9,11 @@ const SessionSelector = ({ currentSession, onSessionChange }: SessionSelectorPro
   const sessionLabels: Record<SessionType, string> = {
     work: '작업',
     break: '휴식',
-    longBreak: '긴 휴식',
   }
 
   return (
     <div className="flex gap-2 mb-8">
-      {(['work', 'break', 'longBreak'] as SessionType[]).map((sessionType) => (
+      {(['work', 'break'] as SessionType[]).map((sessionType) => (
         <button
           key={sessionType}
           onClick={() => onSessionChange(sessionType)}

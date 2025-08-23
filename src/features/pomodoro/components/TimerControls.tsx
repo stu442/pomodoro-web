@@ -11,7 +11,7 @@ const buttonStyle = "flex items-center justify-center w-16 h-16 text-white round
 
 const TimerControls = ({ isRunning, onStart, onPause, onReset }: TimerControlsProps) => {
   return (
-    <div className="flex justify-center gap-4 mb-8">
+    <div className="flex justify-center gap-4">
       <button
         onClick={isRunning ? onPause : onStart}
         className={buttonStyle + " bg-blue-500 hover:bg-blue-600"}

@@ -19,7 +19,6 @@ const PomodoroTimer = () => {
   const sessionLabels: Record<SessionType, string> = {
     work: '작업',
     break: '휴식',
-    longBreak: '긴 휴식',
   }
 
   const handleTimeAdjustment = (increment: boolean) => {
@@ -31,7 +30,7 @@ const PomodoroTimer = () => {
   return (
     <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10 sm:left-8 md:left-16 lg:left-24">
       <div className={`bg-white/10 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 transition-all duration-300 ${
-        isRunning ? 'p-4 w-64 sm:w-72' : 'p-4 w-72 sm:p-6 sm:w-80'
+        isRunning ? 'p-4 w-64 sm:w-72 py-10' : 'p-4 w-72 sm:p-6 sm:w-80'
       }`}>
         {!isRunning && (
           <SessionSelector

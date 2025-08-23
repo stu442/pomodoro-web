@@ -1,11 +1,10 @@
 import { useState, useEffect, useCallback } from 'react'
 
-export type SessionType = 'work' | 'break' | 'longBreak'
+export type SessionType = 'work' | 'break'
 
 export interface TimerSettings {
   work: number
   break: number
-  longBreak: number
 }
 
 export interface PomodoroTimerState {
@@ -18,7 +17,6 @@ export interface PomodoroTimerState {
 const DEFAULT_SETTINGS: TimerSettings = {
   work: 25,
   break: 5,
-  longBreak: 15,
 }
 
 export const usePomodoroTimer = () => {
