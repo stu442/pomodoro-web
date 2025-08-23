@@ -13,7 +13,7 @@ export const useWhiteNoise = () => {
     const output = buffer.getChannelData(0)
 
     for (let i = 0; i < bufferSize; i++) {
-      output[i] = Math.random() * 2 - 1
+      output[i] = (Math.random() * 2 - 1) * 0.3
     }
 
     return buffer
