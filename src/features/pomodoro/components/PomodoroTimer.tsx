@@ -1,4 +1,5 @@
 import { usePomodoroTimer, type SessionType } from '@/features/pomodoro/hooks/usePomodoroTimer'
+import { GlassCard } from '@/components/ui/GlassCard'
 import SessionSelector from './SessionSelector'
 import TimerDisplay from './TimerDisplay'
 import TimerControls from './TimerControls'
@@ -28,10 +29,12 @@ const PomodoroTimer = () => {
   }
 
   return (
-    <div className="absolute top-1/2 left-4 transform -translate-y-1/2 z-10 sm:left-8 md:left-16 lg:left-24">
-      <div className={`bg-white/10 backdrop-blur-md rounded-2xl shadow-xl border border-white/20 transition-all duration-300 ${
-        isRunning ? 'p-4 w-64 sm:w-72 py-10' : 'p-4 w-72 sm:p-6 sm:w-80'
-      }`}>
+    <div className="z-10">
+      <GlassCard 
+        size="md" 
+        padding={isRunning ? 'lg' : 'lg'}
+        className={isRunning ? 'py-12' : ''}
+      >
         {!isRunning && (
           <SessionSelector
             currentSession={currentSession}
@@ -54,7 +57,7 @@ const PomodoroTimer = () => {
           onReset={resetTimer}
         />
 
-      </div>
+      </GlassCard>
     </div>
   )
 }

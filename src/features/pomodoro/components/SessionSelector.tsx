@@ -17,7 +17,7 @@ const SessionSelector = ({ currentSession, onSessionChange }: SessionSelectorPro
         <button
           key={sessionType}
           onClick={() => onSessionChange(sessionType)}
-          className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors ${
+          className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
             currentSession === sessionType
               ? 'bg-blue-500 text-white'
               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'

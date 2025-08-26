@@ -7,7 +7,7 @@ interface TimerControlsProps {
   onReset: () => void
 }
 
-const buttonStyle = "flex items-center justify-center w-16 h-16 text-white rounded-full transition-colors"
+const buttonStyle = "flex items-center justify-center w-16 h-16 text-white rounded-full transition-colors cursor-pointer"
 
 const TimerControls = ({ isRunning, onStart, onPause, onReset }: TimerControlsProps) => {
   return (
