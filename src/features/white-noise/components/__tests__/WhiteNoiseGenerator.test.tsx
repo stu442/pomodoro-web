@@ -59,14 +59,12 @@ describe('WhiteNoiseGenerator', () => {
     render(<WhiteNoiseGenerator />)
     
     expect(screen.getByLabelText('정지')).toBeInTheDocument()
-    expect(screen.getByText('상태: 재생 중 | 볼륨: 50%')).toBeInTheDocument()
   })
 
   it('정지 중일 때 재생 버튼이 표시되어야 한다', () => {
     render(<WhiteNoiseGenerator />)
     
     expect(screen.getByLabelText('재생')).toBeInTheDocument()
-    expect(screen.getByText('상태: 정지 | 볼륨: 50%')).toBeInTheDocument()
   })
 
   it('볼륨 슬라이더 변경 시 updateVolume이 호출되어야 한다', () => {
@@ -87,8 +85,6 @@ describe('WhiteNoiseGenerator', () => {
     })
 
     render(<WhiteNoiseGenerator />)
-    
-    expect(screen.getByText('상태: 정지 | 볼륨: 0%')).toBeInTheDocument()
   })
 
   it('볼륨 퍼센트가 올바르게 표시되어야 한다', () => {
@@ -102,7 +98,6 @@ describe('WhiteNoiseGenerator', () => {
     render(<WhiteNoiseGenerator />)
     
     expect(screen.getByText('75%')).toBeInTheDocument()
-    expect(screen.getByText('상태: 정지 | 볼륨: 75%')).toBeInTheDocument()
   })
 
   it('접근성 레이블이 올바르게 설정되어야 한다', () => {

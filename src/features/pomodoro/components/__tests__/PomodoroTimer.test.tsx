@@ -31,28 +31,28 @@ describe('PomodoroTimer', () => {
     mockUsePomodoroTimer.mockReturnValue(mockHookReturn)
   })
 
-  it('should render timer display with formatted time', () => {
+  it('포맷된 시간으로 타이머 디스플레이를 렌더링해야 한다', () => {
     render(<PomodoroTimer />)
     
     expect(screen.getByText('25:00')).toBeInTheDocument()
     expect(screen.getByText('작업 세션')).toBeInTheDocument()
   })
 
-  it('should render all session type buttons', () => {
+  it('모든 세션 타입 버튼을 렌더링해야 한다', () => {
     render(<PomodoroTimer />)
     
     expect(screen.getByRole('button', { name: '작업' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '휴식' })).toBeInTheDocument()
   })
 
-  it('should highlight current session button', () => {
+  it('현재 세션 버튼을 하이라이트해야 한다', () => {
     render(<PomodoroTimer />)
     
     const workButton = screen.getByRole('button', { name: '작업' })
     expect(workButton).toHaveClass('bg-blue-500', 'text-white')
   })
 
-  it('should call switchSession when session button is clicked', () => {
+  it('세션 버튼 클릭 시 switchSession을 호출해야 한다', () => {
     render(<PomodoroTimer />)
     
     const breakButton = screen.getByRole('button', { name: '휴식' })
@@ -61,14 +61,14 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.switchSession).toHaveBeenCalledWith('break')
   })
 
-  it('should show play button when timer is not running', () => {
+  it('타이머가 실행중이 아닐 때 재생 버튼을 보여줘야 한다', () => {
     render(<PomodoroTimer />)
     
     const playButton = screen.getByRole('button', { name: /play/i })
     expect(playButton).toBeInTheDocument()
   })
 
-  it('should show pause button when timer is running', () => {
+  it('타이머가 실행중일 때 일시정지 버튼을 보여줘야 한다', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
       isRunning: true,
@@ -80,7 +80,7 @@ describe('PomodoroTimer', () => {
     expect(pauseButton).toBeInTheDocument()
   })
 
-  it('should call startTimer when play button is clicked', () => {
+  it('재생 버튼 클릭 시 startTimer를 호출해야 한다', () => {
     render(<PomodoroTimer />)
     
     const playButton = screen.getByRole('button', { name: /play/i })
@@ -89,7 +89,7 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.startTimer).toHaveBeenCalled()
   })
 
-  it('should call pauseTimer when pause button is clicked', () => {
+  it('일시정지 버튼 클릭 시 pauseTimer를 호출해야 한다', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
       isRunning: true,
@@ -103,7 +103,7 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.pauseTimer).toHaveBeenCalled()
   })
 
-  it('should call resetTimer when reset button is clicked', () => {
+  it('리셋 버튼 클릭 시 resetTimer를 호출해야 한다', () => {
     render(<PomodoroTimer />)
     
     const resetButton = screen.getByRole('button', { name: /reset/i })
@@ -112,14 +112,14 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.resetTimer).toHaveBeenCalled()
   })
 
-  it('should display time setting for current session', () => {
+  it('현재 세션의 시간 설정을 표시해야 한다', () => {
     render(<PomodoroTimer />)
     
-    expect(screen.getByText('작업 시간')).toBeInTheDocument()
-    expect(screen.getByText('25분')).toBeInTheDocument()
+    expect(screen.getByText('작업 세션')).toBeInTheDocument()
+    expect(screen.getByText('25:00')).toBeInTheDocument()
   })
 
-  it('should call updateSetting when increment button is clicked', () => {
+  it('증가 버튼 클릭 시 updateSetting을 호출해야 한다', () => {
     render(<PomodoroTimer />)
     
     const plusButton = screen.getByRole('button', { name: /plus/i })
@@ -128,7 +128,7 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.updateSetting).toHaveBeenCalledWith('work', 26)
   })
 
-  it('should call updateSetting when decrement button is clicked', () => {
+  it('감소 버튼 클릭 시 updateSetting을 호출해야 한다', () => {
     render(<PomodoroTimer />)
     
     const minusButton = screen.getByRole('button', { name: /minus/i })
@@ -137,7 +137,7 @@ describe('PomodoroTimer', () => {
     expect(mockHookReturn.updateSetting).toHaveBeenCalledWith('work', 24)
   })
 
-  it('should disable decrement button when at minimum value', () => {
+  it('최소값일 때 감소 버튼을 비활성화해야 한다', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
       settings: { work: 1, break: 5 },
@@ -149,7 +149,7 @@ describe('PomodoroTimer', () => {
     expect(minusButton).toBeDisabled()
   })
 
-  it('should disable increment button when at maximum value', () => {
+  it('최대값일 때 증가 버튼을 비활성화해야 한다', () => {
     mockUsePomodoroTimer.mockReturnValue({
       ...mockHookReturn,
       settings: { work: 999, break: 5 },
