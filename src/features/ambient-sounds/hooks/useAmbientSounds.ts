@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { type SoundType, SoundType, SOUND_CONFIGS } from '@/features/ambient-sounds/types'
+import { SoundType, SOUND_CONFIGS } from '@/features/ambient-sounds/types'
 
 export const useAmbientSounds = () => {
   const [isPlaying, setIsPlaying] = useState(false)

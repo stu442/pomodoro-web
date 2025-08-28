@@ -1,11 +1,13 @@
-export enum SoundType {
-  COFFEESHOP = 'coffeeshop',
-  FIREPLACE = 'fireplace',
-  FOREST = 'forest',
-  NIGHT = 'night',
-  RAIN = 'rain',
-  WHITE_NOISE = 'whitenoise'
-}
+export const SoundType = {
+  COFFEESHOP: 'coffeeshop',
+  FIREPLACE: 'fireplace',
+  FOREST: 'forest',
+  NIGHT: 'night',
+  RAIN: 'rain',
+  WHITE_NOISE: 'whitenoise'
+} as const
+
+export type SoundType = typeof SoundType[keyof typeof SoundType]
 
 export interface SoundConfig {
   id: SoundType
