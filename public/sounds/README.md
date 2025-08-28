@@ -2,12 +2,11 @@
 
 This directory should contain the following ambient sound files:
 
-- `forest.mp3` - Forest sounds
-- `rain.mp3` - Rain sounds  
-- `birds.mp3` - Bird sounds
-- `wind.mp3` - Wind sounds
-- `snow.mp3` - Snow sounds
+- `coffeeshop.mp3` - Coffee shop ambience
 - `fireplace.mp3` - Fireplace sounds
+- `forest.mp3` - Forest sounds
+- `night.mp3` - Night sounds
+- `rain.mp3` - Rain sounds
 
 All files should be in MP3 format and optimized for looping.
 
