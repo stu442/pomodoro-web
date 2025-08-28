@@ -35,12 +35,11 @@ const PomodoroTimer = () => {
         padding={isRunning ? 'lg' : 'lg'}
         className={isRunning ? 'py-12' : ''}
       >
-        {!isRunning && (
-          <SessionSelector
-            currentSession={currentSession}
-            onSessionChange={switchSession}
-          />
-        )}
+        <SessionSelector
+          currentSession={currentSession}
+          onSessionChange={switchSession}
+          isHidden={isRunning}
+        />
 
         <TimerDisplay
           formattedTime={formattedTime}

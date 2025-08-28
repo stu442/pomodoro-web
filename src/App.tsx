@@ -1,5 +1,5 @@
 import { PomodoroTimer } from '@/features/pomodoro'
-import { WhiteNoiseGenerator } from '@/features/white-noise'
+import { AmbientSoundsPlayer } from '@/features/ambient-sounds'
 import RandomBackground from '@/components/RandomBackground'
 // import Background3D from '@/components/Background3D'
 
@@ -10,7 +10,7 @@ function App() {
       
       <div className="min-h-screen flex flex-col items-center justify-center p-4 gap-8">
         <PomodoroTimer />
-        <WhiteNoiseGenerator />
+        <AmbientSoundsPlayer />
       </div>
     </RandomBackground>
   )
