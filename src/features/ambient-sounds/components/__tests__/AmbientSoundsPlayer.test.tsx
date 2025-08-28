@@ -52,9 +52,9 @@ describe('AmbientSoundsPlayer', () => {
     fireEvent.click(dropdownButton)
     
     // 드롭다운이 열렸는지 확인
+    expect(screen.getByText('커피샵')).toBeInTheDocument()
+    expect(screen.getByText('모닥불')).toBeInTheDocument()
     expect(screen.getByText('숲속')).toBeInTheDocument()
-    expect(screen.getByText('비')).toBeInTheDocument()
-    expect(screen.getByText('새')).toBeInTheDocument()
     
     // 드롭다운을 다시 클릭해서 닫기
     fireEvent.click(dropdownButton)
@@ -156,7 +156,7 @@ describe('AmbientSoundsPlayer', () => {
     const dropdownButton = screen.getByRole('button', { name: /화이트노이즈/ })
     fireEvent.click(dropdownButton)
     
-    expect(screen.getByText('숲속')).toBeInTheDocument()
+    expect(screen.getByText('커피샵')).toBeInTheDocument()
     
     // 배경 클릭 (fixed div with class)
     const backdrop = document.querySelector('.fixed.inset-0.z-10')
