@@ -1,5 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import { SoundType, SOUND_CONFIGS } from '@/features/ambient-sounds/types'
+import { useMediaSession } from './useMediaSession'
+import { usePageVisibility } from './usePageVisibility'
 
 export const useAmbientSounds = () => {
   const [isPlaying, setIsPlaying] = useState(false)
@@ -23,31 +25,30 @@ export const useAmbientSounds = () => {
   }
 
   const startWhiteNoise = async () => {
+    // Prefer <audio> element for background-safe playback
+    const whiteNoiseUrl = SOUND_CONFIGS[SoundType.WHITE_NOISE].audioUrl
+    if (whiteNoiseUrl) {
+      return startAudioFile(whiteNoiseUrl)
+    }
+    // Fallback: Web Audio (may stop on lock in mobile browsers)
     try {
       if (!audioContextRef.current) {
         audioContextRef.current = new AudioContext()
       }
-
       const audioContext = audioContextRef.current
-
       if (audioContext.state === 'suspended') {
         await audioContext.resume()
       }
-
       const buffer = createWhiteNoise(audioContext)
       const source = audioContext.createBufferSource()
       const gainNode = audioContext.createGain()
-
       source.buffer = buffer
       source.loop = true
       gainNode.gain.value = volume
-
       source.connect(gainNode)
       gainNode.connect(audioContext.destination)
-
       sourceNodeRef.current = source
       gainNodeRef.current = gainNode
-
       source.start()
       setIsPlaying(true)
     } catch (error) {
@@ -65,6 +66,25 @@ export const useAmbientSounds = () => {
       const audio = new Audio(audioUrl)
       audio.loop = true
       audio.volume = volume
+      // Integrate Media Session for better background behavior and controls
+      if ('mediaSession' in navigator) {
+        try {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: 'Ambient sound',
+            artist: 'pomoSpace',
+            album: 'Focus',
+            artwork: []
+          })
+          navigator.mediaSession.setActionHandler?.('play', async () => {
+            await audio.play().catch(() => {})
+            setIsPlaying(true)
+          })
+          navigator.mediaSession.setActionHandler?.('pause', () => {
+            audio.pause()
+            setIsPlaying(false)
+          })
+        } catch {}
+      }
       
       audio.play()
         .then(() => {
@@ -156,6 +176,65 @@ export const useAmbientSounds = () => {
       }
     }
   }, [])
+
+  // Media Session API integration
+  const currentConfig = SOUND_CONFIGS[currentSound]
+  useMediaSession({
+    isPlaying,
+    onPlay: () => {
+      if (currentSound === SoundType.WHITE_NOISE) {
+        startWhiteNoise()
+      } else {
+        const soundConfig = SOUND_CONFIGS[currentSound]
+        if (soundConfig.audioUrl) {
+          startAudioFile(soundConfig.audioUrl)
+        }
+      }
+    },
+    onPause: () => {
+      stopCurrentSound()
+    },
+    onStop: () => {
+      stopCurrentSound()
+    },
+    metadata: {
+      title: currentConfig.name,
+      artist: 'pomoSpace',
+      album: '포모도로 집중 사운드'
+    }
+  })
+
+  // Page Visibility API integration for background recovery
+  const { wasPlayingRef } = usePageVisibility({
+    onBecomeHidden: () => {
+      // Store playing state when page becomes hidden
+      wasPlayingRef.current = isPlaying
+    },
+    onBecomeVisible: () => {
+      // Attempt to recover audio playback when page becomes visible
+      if (wasPlayingRef.current && !isPlaying) {
+        console.log('Attempting to recover audio playback after returning to page')
+        setTimeout(() => {
+          // Try to resume audio that might have been paused/stopped in background
+          if (audioRef.current) {
+            audioRef.current.play().catch(() => {
+              console.log('Could not auto-resume audio, user interaction may be required')
+            })
+          } else if (sourceNodeRef.current) {
+            // Web Audio API nodes can't be resumed once stopped, need to restart
+            if (currentSound === SoundType.WHITE_NOISE) {
+              startWhiteNoise()
+            } else {
+              const soundConfig = SOUND_CONFIGS[currentSound]
+              if (soundConfig.audioUrl) {
+                startAudioFile(soundConfig.audioUrl)
+              }
+            }
+          }
+        }, 100)
+      }
+    }
+  })
 
   return {
     isPlaying,

@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+body {
+  background-color: #000000;
+}
+
 /* 반투명 스크롤바 스타일링 */
 .scrollbar-transparent {
   /* Firefox */

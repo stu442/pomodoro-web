@@ -1,4 +1,5 @@
 import { usePomodoroTimer, type SessionType } from '@/features/pomodoro/hooks/usePomodoroTimer'
+import { useWakeLock } from '@/features/pomodoro/hooks/useWakeLock'
 import { GlassCard } from '@/components/ui/GlassCard'
 import SessionSelector from './SessionSelector'
 import TimerDisplay from './TimerDisplay'
@@ -16,6 +17,17 @@ const PomodoroTimer = () => {
     pauseTimer,
     resetTimer,
   } = usePomodoroTimer()
+
+  // Wake Lock API - keep screen on during work sessions
+  useWakeLock({
+    enabled: isRunning && currentSession === 'work',
+    onStatusChange: (isActive) => {
+      console.log(`Wake lock ${isActive ? 'activated' : 'deactivated'}`)
+    },
+    onError: (error) => {
+      console.warn('Wake lock error:', error.message)
+    }
+  })
 
   const sessionLabels: Record<SessionType, string> = {
     work: '작업',

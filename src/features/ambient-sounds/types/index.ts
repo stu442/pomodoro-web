@@ -57,6 +57,7 @@ export const SOUND_CONFIGS: Record<SoundType, SoundConfig> = {
     id: SoundType.WHITE_NOISE,
     name: '화이트노이즈',
     description: '집중력 향상을 위한 백색소음',
-    icon: '⚪'
+    icon: '⚪',
+    audioUrl: '/sounds/white-noise.mp3'
   }
 }
