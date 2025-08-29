@@ -19,7 +19,7 @@ const PomodoroTimer = () => {
   } = usePomodoroTimer()
 
   // Wake Lock API - keep screen on during work sessions
-  const { isSupported: isWakeLockSupported, isActive: isWakeLockActive } = useWakeLock({
+  useWakeLock({
     enabled: isRunning && currentSession === 'work',
     onStatusChange: (isActive) => {
       console.log(`Wake lock ${isActive ? 'activated' : 'deactivated'}`)

@@ -179,7 +179,7 @@ export const useAmbientSounds = () => {
 
   // Media Session API integration
   const currentConfig = SOUND_CONFIGS[currentSound]
-  const { isSupported } = useMediaSession({
+  useMediaSession({
     isPlaying,
     onPlay: () => {
       if (currentSound === SoundType.WHITE_NOISE) {

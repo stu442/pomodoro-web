@@ -8,7 +8,8 @@ vi.mock('@/features/white-noise/hooks/useWhiteNoise', () => ({
     isPlaying: false,
     volume: 0.5,
     togglePlayback: vi.fn(),
-    updateVolume: vi.fn()
+    updateVolume: vi.fn(),
+    isMediaSessionSupported: false
   }))
 }))
 
@@ -26,7 +27,8 @@ describe('WhiteNoiseGenerator', () => {
       isPlaying: false,
       volume: 0.5,
       togglePlayback: mockTogglePlayback,
-      updateVolume: mockUpdateVolume
+      updateVolume: mockUpdateVolume,
+      isMediaSessionSupported: false
     })
   })
 
@@ -53,7 +55,8 @@ describe('WhiteNoiseGenerator', () => {
       isPlaying: true,
       volume: 0.5,
       togglePlayback: mockTogglePlayback,
-      updateVolume: mockUpdateVolume
+      updateVolume: mockUpdateVolume,
+      isMediaSessionSupported: false
     })
 
     render(<WhiteNoiseGenerator />)
@@ -81,7 +84,8 @@ describe('WhiteNoiseGenerator', () => {
       isPlaying: false,
       volume: 0,
       togglePlayback: mockTogglePlayback,
-      updateVolume: mockUpdateVolume
+      updateVolume: mockUpdateVolume,
+      isMediaSessionSupported: false
     })
 
     render(<WhiteNoiseGenerator />)
@@ -92,7 +96,8 @@ describe('WhiteNoiseGenerator', () => {
       isPlaying: false,
       volume: 0.75,
       togglePlayback: mockTogglePlayback,
-      updateVolume: mockUpdateVolume
+      updateVolume: mockUpdateVolume,
+      isMediaSessionSupported: false
     })
 
     render(<WhiteNoiseGenerator />)
