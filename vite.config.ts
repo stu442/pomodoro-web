@@ -13,7 +13,9 @@ export default defineConfig({
       minify: false,
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['sounds/**', '3d/**', 'favicon/**'],
+      // Only include lightweight, always-needed assets in precache.
+      // Large assets (sounds, 3d models, big backgrounds) are cached at runtime instead.
+      includeAssets: ['favicon/**'],
       manifest: {
         name: 'pomoSpace',
         short_name: 'pomoSpace',
@@ -38,6 +40,12 @@ export default defineConfig({
             purpose: 'maskable'
           },
           {
+            src: '/favicon/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any maskable'
+          },
+          {
             src: '/favicon/favicon-96x96.png',
             sizes: '96x96',
             type: 'image/png',
@@ -60,7 +68,9 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,mp3,ogg,webp,ico}'],
+        // Precache only core web assets and small icons; exclude heavy folders.
+        globPatterns: ['**/*.{js,css,html,svg,webp,ico,png}'],
+        globIgnores: ['**/sounds/**', '**/3d/**', '**/background/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/sounds/'),
@@ -68,6 +78,14 @@ export default defineConfig({
             options: {
               cacheName: 'sounds',
               expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/background/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'backgrounds',
+              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 90 },
             },
           },
           {
