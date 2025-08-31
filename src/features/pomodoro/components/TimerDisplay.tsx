@@ -28,10 +28,10 @@ const TimerDisplay = ({
             className={button_style}
             aria-label="minus"
           >
-            <Minus size={ICON_SIZE} className="text-gray-800" />
+            <Minus size={ICON_SIZE} className="text-gray-200" />
           </button>
         )}
-        <div className="text-6xl font-mono font-bold text-gray-800">
+        <div className="text-6xl font-mono font-bold text-gray-100">
           {formattedTime}
         </div>
         {showControls && currentValue && onAdjustment && (
@@ -41,7 +41,7 @@ const TimerDisplay = ({
             className={button_style}
             aria-label="plus"
           >
-            <Plus size={ICON_SIZE} className="text-gray-800" />
+            <Plus size={ICON_SIZE} className="text-gray-200" />
           </button>
         )}
       </div>

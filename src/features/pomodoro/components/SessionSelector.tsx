@@ -25,7 +25,7 @@ const SessionSelector = ({ currentSession, onSessionChange, isHidden = false }: 
           className={`flex-1 py-2 px-4 rounded-lg text-sm font-medium cursor-pointer transition-all duration-200 ${
             currentSession === sessionType
               ? 'bg-blue-500 text-white'
-              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              : 'bg-white/20 text-gray-200 hover:bg-white/30'
           } ${isHidden ? 'opacity-0' : 'opacity-100'}`}
         >
           {sessionLabels[sessionType]}

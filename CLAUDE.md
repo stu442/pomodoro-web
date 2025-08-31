@@ -53,3 +53,4 @@ The main timer logic is encapsulated in `src/hooks/usePomodoroTimer.ts`, which p
 
 ### 구현
 - 필요하다면 간단한 유닛 테스트는 만든다.
+- 구현 후 항상 빌드로 에러가 없는지 확인한다.
