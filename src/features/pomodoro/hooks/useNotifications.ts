@@ -42,8 +42,8 @@ export const useNotifications = ({ enabled = true }: UseNotificationsOptions = {
 
     try {
       const notification = new Notification(title, {
-        icon: '/favicon.ico',
-        badge: '/favicon.ico',
+        icon: '/favicon/favicon-32x32.png',
+        badge: '/favicon/favicon-16x16.png',
         tag: 'pomodoro-timer',
         requireInteraction: false,
         ...options
@@ -77,7 +77,7 @@ export const useNotifications = ({ enabled = true }: UseNotificationsOptions = {
 
     return sendNotification(title, {
       body,
-      icon: sessionType === 'work' ? '/work-icon.png' : '/break-icon.png'
+      icon: sessionType === 'work' ? '/favicon/favicon-32x32.png' : '/favicon/apple-icon-60x60.png'
     })
   }, [sendNotification])
 
@@ -93,7 +93,7 @@ export const useNotifications = ({ enabled = true }: UseNotificationsOptions = {
 
     return sendNotification(title, {
       body,
-      icon: sessionType === 'work' ? '/work-icon.png' : '/break-icon.png'
+      icon: sessionType === 'work' ? '/favicon/favicon-32x32.png' : '/favicon/apple-icon-60x60.png'
     })
   }, [sendNotification])
 
