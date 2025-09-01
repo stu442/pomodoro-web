@@ -1,4 +1,7 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import { usePageVisibility } from './usePageVisibility'
+import { useNotifications } from './useNotifications'
+import { type TimerWorkerMessage, type TimerWorkerResponse } from '../workers/timer.worker'
 
 export type SessionType = 'work' | 'break'
 
@@ -24,12 +27,55 @@ export const usePomodoroTimer = () => {
   const [currentSession, setCurrentSession] = useState<SessionType>('work')
   const [timeLeft, setTimeLeft] = useState(settings.work * 60)
   const [isRunning, setIsRunning] = useState(false)
+  
+  // Web Worker ref
+  const workerRef = useRef<Worker | null>(null)
+  
+  // Notifications
+  const { notifySessionComplete, notifySessionStart, canNotify } = useNotifications()
 
   const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60)
     const remainingSeconds = seconds % 60
     return `${minutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`
   }, [])
+
+  // Initialize Web Worker
+  useEffect(() => {
+    workerRef.current = new Worker(
+      new URL('../workers/timer.worker.ts', import.meta.url),
+      { type: 'module' }
+    )
+
+    workerRef.current.onmessage = (event: MessageEvent<TimerWorkerResponse>) => {
+      const { type, payload } = event.data
+      
+      switch (type) {
+        case 'TICK':
+          setTimeLeft(payload.timeLeft)
+          setIsRunning(payload.isRunning)
+          break
+        case 'COMPLETE':
+          setTimeLeft(0)
+          setIsRunning(false)
+          // Notify session completion
+          if (canNotify) {
+            notifySessionComplete(currentSession)
+          }
+          break
+        case 'STATUS':
+          setTimeLeft(payload.timeLeft)
+          setIsRunning(payload.isRunning)
+          break
+      }
+    }
+
+    return () => {
+      if (workerRef.current) {
+        workerRef.current.terminate()
+      }
+    }
+  }, [currentSession, canNotify, notifySessionComplete])
 
   const updateSetting = useCallback((sessionType: SessionType, minutes: number) => {
     if (minutes < 1 || minutes > 999) return
@@ -51,37 +97,47 @@ export const usePomodoroTimer = () => {
   }, [settings])
 
   const startTimer = useCallback(() => {
-    setIsRunning(true)
-  }, [])
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'START',
+        payload: { duration: timeLeft }
+      } as TimerWorkerMessage)
+      
+      // Notify session start
+      if (canNotify && timeLeft === settings[currentSession] * 60) {
+        notifySessionStart(currentSession, settings[currentSession])
+      }
+    }
+  }, [timeLeft, canNotify, notifySessionStart, currentSession, settings])
 
   const pauseTimer = useCallback(() => {
-    setIsRunning(false)
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'PAUSE'
+      } as TimerWorkerMessage)
+    }
   }, [])
 
   const resetTimer = useCallback(() => {
-    setIsRunning(false)
+    if (workerRef.current) {
+      workerRef.current.postMessage({
+        type: 'RESET'
+      } as TimerWorkerMessage)
+    }
     setTimeLeft(settings[currentSession] * 60)
   }, [settings, currentSession])
 
-  useEffect(() => {
-    let interval: NodeJS.Timeout | null = null
-
-    if (isRunning && timeLeft > 0) {
-      interval = setInterval(() => {
-        setTimeLeft(prev => {
-          if (prev <= 1) {
-            setIsRunning(false)
-            return 0
-          }
-          return prev - 1
-        })
-      }, 1000)
+  // Page Visibility API integration
+  usePageVisibility({
+    onVisibilityChange: (isVisible) => {
+      if (isVisible && isRunning && workerRef.current) {
+        // Sync timer when page becomes visible
+        workerRef.current.postMessage({
+          type: 'SYNC'
+        } as TimerWorkerMessage)
+      }
     }
-
-    return () => {
-      if (interval) clearInterval(interval)
-    }
-  }, [isRunning, timeLeft])
+  })
 
   // Update document title with timer
   useEffect(() => {
