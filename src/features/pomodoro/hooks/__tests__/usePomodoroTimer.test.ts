@@ -32,27 +32,6 @@ class MockWorker {
   terminate() {}
 }
 
-// Mock Notification API
-const mockNotification = vi.fn().mockImplementation(() => ({
-  close: vi.fn(),
-  addEventListener: vi.fn(),
-  removeEventListener: vi.fn()
-}))
-
-Object.defineProperty(window, 'Notification', {
-  value: mockNotification,
-  writable: true
-})
-
-Object.defineProperty(Notification, 'permission', {
-  value: 'granted',
-  writable: true
-})
-
-Object.defineProperty(Notification, 'requestPermission', {
-  value: vi.fn().mockResolvedValue('granted'),
-  writable: true
-})
 
 describe('usePomodoroTimer', () => {
   beforeEach(() => {

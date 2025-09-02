@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# PWA 빌드할 때마다 생기는 정적 파일 ignore 에 추가
+dev-dist/*

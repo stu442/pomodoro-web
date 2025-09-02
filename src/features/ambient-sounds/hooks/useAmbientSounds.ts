@@ -83,7 +83,9 @@ export const useAmbientSounds = () => {
             audio.pause()
             setIsPlaying(false)
           })
-        } catch {}
+        } catch (error) {
+          console.warn('미디어 세션 설정 실패:', error)
+        }
       }
       
       audio.play()

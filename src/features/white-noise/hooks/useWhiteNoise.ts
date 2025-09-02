@@ -48,14 +48,17 @@ export const useWhiteNoise = () => {
             audio.pause()
             setIsPlaying(false)
           })
-        } catch {}
+        } catch (error) {
+          console.warn('미디어 세션 설정 실패:', error)
+        }
       }
       await audio.play()
       audioRef.current = audio
       setIsPlaying(true)
       return
-    } catch (e) {
+    } catch (error) {
       // Fallback to Web Audio (may stop on lock in mobile browsers)
+      console.warn('오디오 재생 실패, Web Audio로 돌버앙:', error)
     }
 
     try {

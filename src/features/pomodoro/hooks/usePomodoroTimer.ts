@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { usePageVisibility } from './usePageVisibility'
-import { useNotifications } from './useNotifications'
 import { type TimerWorkerMessage, type TimerWorkerResponse } from '../workers/timer.worker'
 
 export type SessionType = 'work' | 'break'
@@ -30,9 +29,6 @@ export const usePomodoroTimer = () => {
   
   // Web Worker ref
   const workerRef = useRef<Worker | null>(null)
-  
-  // Notifications
-  const { notifySessionComplete, notifySessionStart, canNotify } = useNotifications()
 
   const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60)
@@ -58,10 +54,6 @@ export const usePomodoroTimer = () => {
         case 'COMPLETE':
           setTimeLeft(0)
           setIsRunning(false)
-          // Notify session completion
-          if (canNotify) {
-            notifySessionComplete(currentSession)
-          }
           break
         case 'STATUS':
           setTimeLeft(payload.timeLeft)
@@ -75,7 +67,7 @@ export const usePomodoroTimer = () => {
         workerRef.current.terminate()
       }
     }
-  }, [currentSession, canNotify, notifySessionComplete])
+  }, [currentSession])
 
   const updateSetting = useCallback((sessionType: SessionType, minutes: number) => {
     if (minutes < 1 || minutes > 999) return
@@ -102,13 +94,8 @@ export const usePomodoroTimer = () => {
         type: 'START',
         payload: { duration: timeLeft }
       } as TimerWorkerMessage)
-      
-      // Notify session start
-      if (canNotify && timeLeft === settings[currentSession] * 60) {
-        notifySessionStart(currentSession, settings[currentSession])
-      }
     }
-  }, [timeLeft, canNotify, notifySessionStart, currentSession, settings])
+  }, [timeLeft])
 
   const pauseTimer = useCallback(() => {
     if (workerRef.current) {
