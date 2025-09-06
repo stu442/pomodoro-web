@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { usePageVisibility } from './usePageVisibility'
+import { usePushSubscription } from './usePushSubscription'
 import { type TimerWorkerMessage, type TimerWorkerResponse } from '../workers/timer.worker'
 
 export type SessionType = 'work' | 'break'
@@ -29,6 +30,9 @@ export const usePomodoroTimer = () => {
   
   // Web Worker ref
   const workerRef = useRef<Worker | null>(null)
+  
+  // Push notifications
+  const pushSubscription = usePushSubscription()
 
   const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60)
@@ -88,31 +92,41 @@ export const usePomodoroTimer = () => {
     setIsRunning(false)
   }, [settings])
 
-  const startTimer = useCallback(() => {
+  const startTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'START',
         payload: { duration: timeLeft }
       } as TimerWorkerMessage)
+      
+      // Schedule push notification
+      const durationMinutes = Math.ceil(timeLeft / 60)
+      await pushSubscription.scheduleNotification(currentSession, durationMinutes)
     }
-  }, [timeLeft])
+  }, [timeLeft, currentSession, pushSubscription])
 
-  const pauseTimer = useCallback(() => {
+  const pauseTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'PAUSE'
       } as TimerWorkerMessage)
+      
+      // Cancel scheduled notification when pausing
+      await pushSubscription.cancelNotification()
     }
-  }, [])
+  }, [pushSubscription])
 
-  const resetTimer = useCallback(() => {
+  const resetTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'RESET'
       } as TimerWorkerMessage)
     }
     setTimeLeft(settings[currentSession] * 60)
-  }, [settings, currentSession])
+    
+    // Cancel any scheduled notification when resetting
+    await pushSubscription.cancelNotification()
+  }, [settings, currentSession, pushSubscription])
 
   // Page Visibility API integration
   usePageVisibility({
@@ -158,5 +172,13 @@ export const usePomodoroTimer = () => {
     pauseTimer,
     resetTimer,
     formattedTime: formatTime(timeLeft),
+    // Push notification states
+    pushNotifications: {
+      isSupported: pushSubscription.isSupported,
+      permission: pushSubscription.permission,
+      isSubscribed: pushSubscription.isSubscribed,
+      requestPermission: pushSubscription.requestPermission,
+      currentSessionId: pushSubscription.currentSessionId
+    }
   }
 }

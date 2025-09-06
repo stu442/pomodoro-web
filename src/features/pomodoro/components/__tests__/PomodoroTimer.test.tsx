@@ -24,6 +24,13 @@ describe('PomodoroTimer', () => {
     pauseTimer: vi.fn(),
     resetTimer: vi.fn(),
     formatTime: vi.fn(),
+    pushNotifications: {
+      isSupported: true,
+      permission: 'granted' as const,
+      isSubscribed: false,
+      requestPermission: vi.fn(),
+      currentSessionId: null,
+    }
   }
 
   beforeEach(() => {

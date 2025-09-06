@@ -13,6 +13,9 @@ export default defineConfig({
       minify: false,
       registerType: 'autoUpdate',
       injectRegister: 'auto',
+      strategies: 'injectManifest',
+      srcDir: 'public',
+      filename: 'sw.js',
       // Only include lightweight, always-needed assets in precache.
       // Large assets (sounds, 3d models, big backgrounds) are cached at runtime instead.
       includeAssets: ['favicon/**'],
