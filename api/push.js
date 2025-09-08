@@ -1,4 +1,5 @@
 import { Redis } from '@upstash/redis';
+import { verifySignatureAppRouter } from '@upstash/qstash/nextjs';
 import webpush from 'web-push';
 
 // Initialize Redis client
@@ -14,10 +15,11 @@ webpush.setVapidDetails(
   process.env.VAPID_PRIVATE_KEY
 );
 
-export default async function handler(req, res) {
+// Wrapper function to handle QStash signature verification
+async function handleQStashWebhook(req, res) {
   // Set CORS headers
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
@@ -25,109 +27,103 @@ export default async function handler(req, res) {
     return;
   }
 
+  if (req.method !== 'POST') {
+    return res.status(405).json({ error: 'Method not allowed' });
+  }
+
   try {
-    const currentTime = Date.now();
-    const activeTimersKey = 'active_timers';
-    const activeTimers = await redis.get(activeTimersKey) || [];
+    // Extract sessionId from QStash webhook payload
+    const { sessionId } = req.body;
     
-    let completedTimers = [];
-    let remainingTimers = [];
-    let notificationsSent = 0;
-    let errors = [];
-
-    console.log(`Checking ${activeTimers.length} active timers...`);
-
-    // Check each active timer
-    for (const sessionId of activeTimers) {
-      try {
-        const timerData = await redis.get(`timer:${sessionId}`);
-        
-        if (!timerData) {
-          // Timer data not found, remove from active list
-          console.log(`Timer ${sessionId} not found, removing...`);
-          continue;
-        }
-
-        if (currentTime >= timerData.endTime) {
-          // Timer completed, send notification
-          const payload = JSON.stringify({
-            title: timerData.sessionType === 'work' 
-              ? '🍅 Work session completed!' 
-              : '☕ Break time is over!',
-            body: timerData.sessionType === 'work'
-              ? 'Great job! Time for a break.'
-              : 'Ready to get back to work?',
-            icon: '/favicon/android-icon-192x192.png',
-            badge: '/favicon/favicon-96x96.png',
-            data: {
-              sessionType: timerData.sessionType,
-              completedAt: currentTime
-            },
-            actions: [
-              {
-                action: 'start_break',
-                title: timerData.sessionType === 'work' ? 'Start Break' : 'Start Work'
-              },
-              {
-                action: 'dismiss',
-                title: 'Dismiss'
-              }
-            ]
-          });
-
-          await webpush.sendNotification(timerData.subscription, payload);
-          notificationsSent++;
-          completedTimers.push(sessionId);
-          
-          console.log(`Notification sent for ${sessionId} (${timerData.sessionType})`);
-          
-          // Delete completed timer data
-          await redis.del(`timer:${sessionId}`);
-          
-        } else {
-          // Timer still active
-          remainingTimers.push(sessionId);
-        }
-        
-      } catch (error) {
-        console.error(`Error processing timer ${sessionId}:`, error);
-        errors.push({ sessionId, error: error.message });
-        
-        // Remove problematic timer from active list
-        if (error.statusCode === 410) {
-          // Subscription is no longer valid
-          console.log(`Subscription expired for ${sessionId}, cleaning up...`);
-          await redis.del(`timer:${sessionId}`);
-        } else {
-          // Keep timer active for retry
-          remainingTimers.push(sessionId);
-        }
-      }
+    if (!sessionId) {
+      return res.status(400).json({ error: 'Missing sessionId in webhook payload' });
     }
 
-    // Update active timers list
-    await redis.set(activeTimersKey, remainingTimers);
+    console.log(`Processing QStash webhook for session: ${sessionId}`);
+
+    // Get timer data from Redis
+    const timerData = await redis.get(`timer:${sessionId}`);
+    
+    if (!timerData) {
+      console.log(`Timer ${sessionId} not found in Redis`);
+      return res.status(404).json({ error: 'Timer not found' });
+    }
+
+    // Send push notification
+    const payload = JSON.stringify({
+      title: timerData.sessionType === 'work' 
+        ? '🍅 Work session completed!' 
+        : '☕ Break time is over!',
+      body: timerData.sessionType === 'work'
+        ? 'Great job! Time for a break.'
+        : 'Ready to get back to work?',
+      icon: '/favicon/android-icon-192x192.png',
+      badge: '/favicon/favicon-96x96.png',
+      data: {
+        sessionType: timerData.sessionType,
+        completedAt: Date.now()
+      },
+      actions: [
+        {
+          action: 'start_break',
+          title: timerData.sessionType === 'work' ? 'Start Break' : 'Start Work'
+        },
+        {
+          action: 'dismiss',
+          title: 'Dismiss'
+        }
+      ]
+    });
+
+    await webpush.sendNotification(timerData.subscription, payload);
+    
+    console.log(`Push notification sent for ${sessionId} (${timerData.sessionType})`);
+    
+    // Cleanup: Delete completed timer data from Redis
+    await redis.del(`timer:${sessionId}`);
+    await redis.del(`qstash:${sessionId}`);
 
     const response = {
       success: true,
-      checked: activeTimers.length,
-      completed: completedTimers.length,
-      remaining: remainingTimers.length,
-      notifications_sent: notificationsSent,
-      errors: errors.length,
+      sessionId,
+      sessionType: timerData.sessionType,
+      message: 'Push notification sent successfully',
       timestamp: new Date().toISOString()
     };
 
-    console.log('Push job completed:', response);
+    console.log('QStash webhook processed:', response);
     res.status(200).json(response);
 
   } catch (error) {
-    console.error('Push job error:', error);
+    console.error('QStash webhook error:', error);
+    
+    // Handle specific push notification errors
+    if (error.statusCode === 410) {
+      console.log(`Subscription expired for session, cleaning up...`);
+      // Could cleanup here if needed
+    }
+    
     res.status(500).json({ 
       success: false,
-      error: 'Failed to process push notifications',
+      error: 'Failed to process QStash webhook',
       details: error.message,
       timestamp: new Date().toISOString()
     });
+  }
+}
+
+// Main handler - verify QStash signature when possible
+export default async function handler(req, res) {
+  // For development and testing, bypass signature verification
+  if (process.env.NODE_ENV === 'development' || !process.env.QSTASH_CURRENT_SIGNING_KEY) {
+    return handleQStashWebhook(req, res);
+  }
+  
+  // For production, verify QStash signature
+  try {
+    return await verifySignatureAppRouter(handleQStashWebhook)(req, res);
+  } catch (error) {
+    console.error('QStash signature verification failed:', error);
+    return res.status(401).json({ error: 'Invalid signature' });
   }
 }

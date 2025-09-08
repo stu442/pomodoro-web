@@ -1,10 +1,16 @@
 import { Redis } from '@upstash/redis';
+import { Client } from '@upstash/qstash';
 import { v4 as uuidv4 } from 'uuid';
 
 // Initialize Redis client
 const redis = new Redis({
   url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
+});
+
+// Initialize QStash client
+const qstash = new Client({
+  token: process.env.QSTASH_TOKEN,
 });
 
 export default async function handler(req, res) {
@@ -37,29 +43,43 @@ export default async function handler(req, res) {
     // Calculate end time
     const endTime = Date.now() + (durationMinutes * 60 * 1000);
 
-    // Store timer data in KV
+    // Store timer data in Redis (for webhook access)
     const timerData = {
       subscription,
       sessionType,
       endTime,
-      userId: subscription.endpoint, // Use endpoint as unique user identifier
+      userId: subscription.endpoint,
       createdAt: Date.now()
     };
 
     await redis.set(`timer:${sessionId}`, timerData);
-    
-    // Also store in active timers list for easy cleanup
-    const activeTimersKey = 'active_timers';
-    const activeTimers = await redis.get(activeTimersKey) || [];
-    activeTimers.push(sessionId);
-    await redis.set(activeTimersKey, activeTimers);
 
-    console.log(`Timer scheduled: ${sessionId}, ends at: ${new Date(endTime)}`);
+    // Get the current domain for webhook URL
+    const protocol = req.headers['x-forwarded-proto'] || 'https';
+    const host = req.headers.host;
+    const webhookUrl = `${protocol}://${host}/api/push`;
+
+    // Schedule delayed message with QStash
+    const delaySeconds = durationMinutes * 60;
+    const qstashResponse = await qstash.publishJSON({
+      url: webhookUrl,
+      delay: delaySeconds,
+      body: { sessionId },
+      headers: {
+        "Content-Type": "application/json"
+      }
+    });
+
+    // Store the QStash message ID for potential cancellation
+    await redis.set(`qstash:${sessionId}`, qstashResponse.messageId);
+
+    console.log(`Timer scheduled: ${sessionId}, QStash messageId: ${qstashResponse.messageId}, ends at: ${new Date(endTime)}`);
 
     res.status(200).json({ 
       success: true, 
       sessionId,
-      message: 'Timer scheduled successfully'
+      qstashMessageId: qstashResponse.messageId,
+      message: 'Timer scheduled successfully with QStash'
     });
 
   } catch (error) {

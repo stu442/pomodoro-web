@@ -1,9 +1,15 @@
 import { Redis } from '@upstash/redis';
+import { Client } from '@upstash/qstash';
 
 // Initialize Redis client
 const redis = new Redis({
   url: process.env.KV_REST_API_URL,
   token: process.env.KV_REST_API_TOKEN,
+});
+
+// Initialize QStash client
+const qstash = new Client({
+  token: process.env.QSTASH_TOKEN,
 });
 
 export default async function handler(req, res) {
@@ -40,20 +46,34 @@ export default async function handler(req, res) {
       });
     }
 
-    // Remove timer data
-    await redis.del(`timer:${sessionId}`);
+    // Get QStash message ID for cancellation
+    const qstashMessageId = await redis.get(`qstash:${sessionId}`);
     
-    // Remove from active timers list
-    const activeTimersKey = 'active_timers';
-    const activeTimers = await redis.get(activeTimersKey) || [];
-    const updatedActiveTimers = activeTimers.filter(id => id !== sessionId);
-    await redis.set(activeTimersKey, updatedActiveTimers);
+    let qstashCancelled = false;
+    
+    // Try to cancel QStash message if it exists
+    if (qstashMessageId) {
+      try {
+        await qstash.messages.delete(qstashMessageId);
+        qstashCancelled = true;
+        console.log(`QStash message cancelled: ${qstashMessageId}`);
+      } catch (qstashError) {
+        console.warn(`Failed to cancel QStash message ${qstashMessageId}:`, qstashError.message);
+        // Continue with cleanup even if QStash cancellation fails
+      }
+    }
+
+    // Remove timer data from Redis
+    await redis.del(`timer:${sessionId}`);
+    await redis.del(`qstash:${sessionId}`);
 
     console.log(`Timer cancelled: ${sessionId}`);
 
     res.status(200).json({ 
       success: true, 
       sessionId,
+      qstashCancelled,
+      qstashMessageId: qstashMessageId || null,
       message: 'Timer cancelled successfully'
     });
 
