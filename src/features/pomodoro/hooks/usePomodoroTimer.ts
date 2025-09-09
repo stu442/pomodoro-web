@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { usePageVisibility } from './usePageVisibility'
-import { useNotifications } from './useNotifications'
+import { usePushSubscription } from './usePushSubscription'
 import { type TimerWorkerMessage, type TimerWorkerResponse } from '../workers/timer.worker'
 
 export type SessionType = 'work' | 'break'
@@ -31,8 +31,8 @@ export const usePomodoroTimer = () => {
   // Web Worker ref
   const workerRef = useRef<Worker | null>(null)
   
-  // Notifications
-  const { notifySessionComplete, notifySessionStart, canNotify } = useNotifications()
+  // Push notifications
+  const pushSubscription = usePushSubscription()
 
   const formatTime = useCallback((seconds: number): string => {
     const minutes = Math.floor(seconds / 60)
@@ -58,10 +58,6 @@ export const usePomodoroTimer = () => {
         case 'COMPLETE':
           setTimeLeft(0)
           setIsRunning(false)
-          // Notify session completion
-          if (canNotify) {
-            notifySessionComplete(currentSession)
-          }
           break
         case 'STATUS':
           setTimeLeft(payload.timeLeft)
@@ -75,7 +71,7 @@ export const usePomodoroTimer = () => {
         workerRef.current.terminate()
       }
     }
-  }, [currentSession, canNotify, notifySessionComplete])
+  }, [currentSession])
 
   const updateSetting = useCallback((sessionType: SessionType, minutes: number) => {
     if (minutes < 1 || minutes > 999) return
@@ -96,36 +92,41 @@ export const usePomodoroTimer = () => {
     setIsRunning(false)
   }, [settings])
 
-  const startTimer = useCallback(() => {
+  const startTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'START',
         payload: { duration: timeLeft }
       } as TimerWorkerMessage)
       
-      // Notify session start
-      if (canNotify && timeLeft === settings[currentSession] * 60) {
-        notifySessionStart(currentSession, settings[currentSession])
-      }
+      // Schedule push notification
+      const durationMinutes = Math.ceil(timeLeft / 60)
+      await pushSubscription.scheduleNotification(currentSession, durationMinutes)
     }
-  }, [timeLeft, canNotify, notifySessionStart, currentSession, settings])
+  }, [timeLeft, currentSession, pushSubscription])
 
-  const pauseTimer = useCallback(() => {
+  const pauseTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'PAUSE'
       } as TimerWorkerMessage)
+      
+      // Cancel scheduled notification when pausing
+      await pushSubscription.cancelNotification()
     }
-  }, [])
+  }, [pushSubscription])
 
-  const resetTimer = useCallback(() => {
+  const resetTimer = useCallback(async () => {
     if (workerRef.current) {
       workerRef.current.postMessage({
         type: 'RESET'
       } as TimerWorkerMessage)
     }
     setTimeLeft(settings[currentSession] * 60)
-  }, [settings, currentSession])
+    
+    // Cancel any scheduled notification when resetting
+    await pushSubscription.cancelNotification()
+  }, [settings, currentSession, pushSubscription])
 
   // Page Visibility API integration
   usePageVisibility({
@@ -171,5 +172,13 @@ export const usePomodoroTimer = () => {
     pauseTimer,
     resetTimer,
     formattedTime: formatTime(timeLeft),
+    // Push notification states
+    pushNotifications: {
+      isSupported: pushSubscription.isSupported,
+      permission: pushSubscription.permission,
+      isSubscribed: pushSubscription.isSubscribed,
+      requestPermission: pushSubscription.requestPermission,
+      currentSessionId: pushSubscription.currentSessionId
+    }
   }
 }
