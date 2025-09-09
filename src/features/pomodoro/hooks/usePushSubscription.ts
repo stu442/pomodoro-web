@@ -125,7 +125,7 @@ export const usePushSubscription = () => {
         subscription: subscription
       }))
 
-      console.log('Push subscription created:', subscription)
+      console.debug('Push subscription created')
       return subscription
     } catch (error) {
       console.error('Failed to subscribe to push notifications:', error)
@@ -223,7 +223,7 @@ export const usePushSubscription = () => {
       if (response.ok) {
         setState(prev => ({
           ...prev,
-          currentSessionId: sessionId ? prev.currentSessionId : null
+          currentSessionId: prev.currentSessionId === targetSessionId ? null : prev.currentSessionId
         }))
         console.log('Notification cancelled:', targetSessionId)
         return true
