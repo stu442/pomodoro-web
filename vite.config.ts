@@ -19,6 +19,11 @@ export default defineConfig({
       // Only include lightweight, always-needed assets in precache.
       // Large assets (sounds, 3d models, big backgrounds) are cached at runtime instead.
       includeAssets: ['favicon/**'],
+      injectManifest: {
+        // Precache only core web assets and small icons; exclude heavy folders.
+        globPatterns: ['**/*.{js,css,html,svg,webp,ico,png}'],
+        globIgnores: ['**/sounds/**', '**/3d/**', '**/background/**'],
+      },
       manifest: {
         name: 'pomoSpace',
         short_name: 'pomoSpace',
@@ -69,45 +74,6 @@ export default defineConfig({
             description: 'Start a 5-minute break'
           }
         ]
-      },
-      workbox: {
-        // Precache only core web assets and small icons; exclude heavy folders.
-        globPatterns: ['**/*.{js,css,html,svg,webp,ico,png}'],
-        globIgnores: ['**/sounds/**', '**/3d/**', '**/background/**'],
-        runtimeCaching: [
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/sounds/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'sounds',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/background/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'backgrounds',
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 90 },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/3d/'),
-            handler: 'CacheFirst',
-            options: {
-              cacheName: 'assets-3d',
-              expiration: { maxEntries: 30, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-          {
-            urlPattern: ({ url }) => url.pathname.startsWith('/favicon/'),
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'favicons',
-              expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 * 365 },
-            },
-          },
-        ],
       },
       devOptions: {
         enabled: true,

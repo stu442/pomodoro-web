@@ -65,7 +65,7 @@ async function handleQStashWebhook(req, res) {
       },
       actions: [
         {
-          action: 'start_break',
+          action: timerData.sessionType === 'work' ? 'start_break' : 'start_work',
           title: timerData.sessionType === 'work' ? 'Start Break' : 'Start Work'
         },
         {
@@ -98,9 +98,14 @@ async function handleQStashWebhook(req, res) {
     console.error('QStash webhook error:', error);
     
     // Handle specific push notification errors
-    if (error.statusCode === 410) {
-      console.log(`Subscription expired for session, cleaning up...`);
-      // Could cleanup here if needed
+    if (error?.statusCode === 410 && req?.body?.sessionId) {
+      console.log(`Subscription expired for session ${req.body.sessionId}, cleaning up...`);
+      try {
+        await redis.del(`timer:${req.body.sessionId}`);
+        await redis.del(`qstash:${req.body.sessionId}`);
+      } catch (e) {
+        console.warn('Cleanup after 410 failed:', e);
+      }
     }
     
     res.status(500).json({ 
